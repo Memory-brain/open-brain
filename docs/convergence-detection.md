@@ -91,7 +91,7 @@ All four must pass; clusters that fail stay on the brief as weak signals. Two mo
 - **Independence check**: the sources must have different authors, and neither may cite the other. Two works by the same author count as one reinforced source. The skill asks for this check explicitly because no code enforces it.
 - **One extension per cluster**: a single paragraph in your own words on what the convergence means to you, recorded as `cluster_extension`. If it is empty, the cluster has not passed (`gate_passed: false`), and a blanket "go ahead" does not count as an extension.
 
-Two notes from the same author's two books don't converge — they duplicate. Two notes that cover the same topic but disagree on the mechanism aren't converging — they're contrasting, and a tension with evidence on both sides can be worth more than a convergence. `open-brain-synthesize`, which writes synthesis notes from its own domain reports, uses a shorter three-part version of the test (distinct sources, different vocabulary, specific and actionable).
+Two notes from the same author's two books don't converge — they duplicate. Two notes that cover the same topic but disagree on the mechanism aren't converging — they're contrasting, and a tension with evidence on both sides can be worth more than a convergence. That is why the promotion brief lists every note of the cluster that contradicts another, even when the cluster passes the test. `open-brain-synthesize`, which writes synthesis notes from its own domain reports, uses a shorter three-part version of the test (distinct sources, different vocabulary, specific and actionable).
 
 ### Step 3: Recognize convergence as a promotion signal
 

@@ -199,7 +199,7 @@ def dim_graph() -> dict:
     signal_ratio = round(signal_count / claim_edges * 100, 1) if claim_edges else 0
 
     # Generative types (the valuable ones)
-    generative_types = {"contradice", "refuta", "refina", "extiende", "cross_domain",
+    generative_types = {"contradice", "refuta", "contrasta", "refina", "extiende", "cross_domain",
                         "validado_por", "ejemplifica", "aplica_a", "alimenta", "depende_de"}
     generative_count = sum(type_counts.get(t, 0) for t in generative_types)
     generative_ratio = round(generative_count / total_edges * 100, 1) if total_edges else 0

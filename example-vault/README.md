@@ -37,6 +37,6 @@ These defects were added on purpose, so you can check what the engines catch. Th
 | 5 | `description` states a topic instead of a claim (`"About meeting rhythm."`) | `Literature Notes/TF - A fixed weekly rhythm makes a small team predictable.md` | **Caught.** Health check 46 (count 2: the description starts with "about" and has fewer than 8 words) |
 | 6 | Broken wikilink in a Literature Note's connector, pointing to a note that was never written | `Literature Notes/TF - Five is the largest team where everyone can track everyone's work.md` → `[[TF - Decisions stall when nobody knows who can say no]]` | **Missed.** Health check 8 and eval `broken_links` scan only Permanent Note bodies. Check 39 audits only batches created in the last 45 days. Autolink drops the edge without reporting it. |
 
-The vault also contains one deliberate tension that is not a defect. *A new routine sticks when it is small enough to run on a bad day* contrasts with *Judge a practice by its weekly review, not by its daily streak*. Health check 12 surfaces that pair as a contradiction candidate for you to judge.
+The vault also contains one deliberate tension that is not a defect. *A new routine sticks when it is small enough to run on a bad day* is in tension with *Judge a practice by its weekly review, not by its daily streak*. Health check 12 surfaces that pair as a contradiction candidate for you to judge.
 
 Numbers that depend on today's date, such as the Inbox item's age in days, change with the date you run the demo.

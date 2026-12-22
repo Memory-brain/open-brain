@@ -45,9 +45,9 @@ apply PAYLOAD (array of notes; note_path is relative to the vault root):
 PROMPT FOR THE LLM:
   For each batch from scan, classify the relation between source and each target.
   Use ONLY these types (in priority order, strongest first):
-    refuta, contradice, refina, extiende, depende_de, ejemplifica,
+    refuta, contradice, contrasta, refina, extiende, depende_de, ejemplifica,
     validado_por, aplica_a, alimenta, operacionaliza, sintetiza_desde, cross_domain
-  (refutes, contradicts, refines, extends, depends on, exemplifies,
+  (refutes, contradicts, contrasts with, refines, extends, depends on, exemplifies,
    validated by, applies to, feeds, operationalizes, synthesized from, cross-domain)
   If the relation is no more specific than menciona/relacionada_con → use "skip".
   Write a one-line sentence in the language of the source note, starting with the
@@ -86,13 +86,13 @@ NON_PN_PREFIXES = (
 
 # Verbs autolink classifies as signal types (Spanish identifiers + English equivalents)
 TYPED_VERBS = [
-    "refuta", "contradice", "refina", "extiende", "depende_de", "depende de",
+    "refuta", "contradice", "en tensión con", "contrasta con", "refina", "extiende", "depende_de", "depende de",
     "ejemplifica", "validado_por", "validado por", "aplica_a", "aplica a",
     "alimenta", "operacionaliza", "sintetiza_desde", "sintetiza desde",
     "sintetizada_en", "sintetizada en", "cross_domain", "cross domain",
     "refuerza", "se_ancla_en", "se ancla en",
     # English equivalents (matched by autolink/patterns.py as well)
-    "refutes", "contradicts", "refines", "extends", "depends on",
+    "refutes", "contradicts", "in tension with", "contrasts with", "refines", "extends", "depends on",
     "exemplifies", "illustrates", "validated by", "applies to", "feeds",
     "operationalizes", "synthesized from", "synthesized into", "reinforces",
     "anchored in",
@@ -100,7 +100,7 @@ TYPED_VERBS = [
 
 SKIP_TYPES   = {"relacionada_con", "menciona", "skip", "none", ""}
 VALID_TYPES  = {
-    "refuta", "contradice", "refina", "extiende", "depende_de",
+    "refuta", "contradice", "contrasta", "refina", "extiende", "depende_de",
     "ejemplifica", "validado_por", "aplica_a", "alimenta",
     "operacionaliza", "sintetiza_desde", "sintetizada_en", "cross_domain",
     "refuerza", "se_ancla_en",

@@ -70,7 +70,8 @@ created: YYYY-MM-DD
 
 > [!claude] Connectors
 > - Related to [[XX - Existing Note]] because [reason in one line]
-> - Contrasts with [[Other Note]] in [one-line tension]
+> - Contrasts with [[Other Note]] in [what differs: two ways of doing the same thing]
+> - Contradicts [[XX - Fourth Note]] in [the claim both cannot hold]
 > - Confirms pattern also in [[XX - Third Note]]
 >
 > If no connection found: write "No connection identified yet."

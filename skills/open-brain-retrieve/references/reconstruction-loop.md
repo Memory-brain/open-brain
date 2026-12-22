@@ -49,6 +49,7 @@ If Pass 1+2 surfaced PNs, consult `autolink/graph.jsonl` (in `$OPEN_BRAIN_ENGINE
 2. Filter by edge type — only follow high-signal relations (edge-type identifiers are kept as the engine writes them):
    - `extiende` (extends) — the connected note builds on the found note
    - `contradice` / `refuta` (contradicts / refutes) — tension is always worth surfacing
+   - `contrasta` (contrasts with) — another way of doing the same thing, not a tension
    - `cross_domain` — the most valuable for non-obvious connections
    - `alimenta` (feeds) — the connected note feeds into the found note
    - `operacionaliza` (operationalizes) — the connected note makes the found note practical

@@ -5,7 +5,7 @@ description: >
   folder) directly from the vault. Evaluates vocabulary, written production and transfer scenarios. No API. Triggers: course-evaluate, evaluate this course,
   close the course, evaluate the <Skill> course.
 metadata:
-  version: 3.0.0
+  version: 3.1.0
   status: canonical
   consumes:
   - practice-export.md (schema practice-export/1) downloaded from course.html into the course folder
@@ -46,8 +46,10 @@ The user says:
 3. **Evaluate** each exercise and scenario with the rules below.
 4. **Write** the results to the vault.
 5. **Record the outcome** in the mastery graph, if the course engine is available:
-   `python3 "$OPEN_BRAIN_ENGINES/course-engine/course_build.py" record-outcome …` (check the engine's
-   usage for the exact arguments). This is what updates `Skills/skill_mastery_state.yaml`.
+   `python3 "$OPEN_BRAIN_ENGINES/course-engine/course_build.py" record-outcome "<Domain>" "<Skill>" --result pass|partial|fail`.
+   This is what updates `Skills/skill_mastery_state.yaml`. The engine refuses a `pass` (exit 1, nothing
+   written) when `practice-export.md` is missing or holds no answered exercise or scenario: record
+   `partial` or `fail` instead, never edit the export to get past it.
 
 ## practice-export.md format (schema `practice-export/1`)
 
@@ -113,6 +115,10 @@ Map `E<n>` to the n-th flashcard across `modules[].flashcards` and `S<n>` to `sc
    scenarios (the learner never saw the expert reference).
 7. Cross each module's/scenario's `effort_check` against its real score: "came easily" + low score
    is a false positive (illusion of learning). Never score from `effort_check` alone.
+8. **Only what was attempted scores.** An item with an empty answer or in state `i_dont_know` is 0, and
+   each exercise or scenario is scored once. `state` is only the last button pressed: an answer that was
+   later revealed exports as `revealed` with its text, and is judged by that text. Without an answered scenario, the level cannot be `solid` and
+   `next_move` cannot be `advanced_course`.
 
 ## Output
 
@@ -150,4 +156,4 @@ Writes:
 
 ## Backward compatibility
 
-If `practice-export.md` doesn't exist, accept the markdown pasted in the chat (the course's "Copy markdown" or "Copy prompt + answers" output, same format) and suggest saving it as `practice-export.md` next time. Older exports without the `schema` field: read them best-effort with the same rules.
+If `practice-export.md` doesn't exist, accept the markdown pasted in the chat (the course's "Copy markdown" or "Copy prompt + answers" output, same format) and save it verbatim as `practice-export.md` before evaluating: `record-outcome` reads the answers from that file. Older exports without the `schema` field: read them best-effort with the same rules; if they have no `### E1` / `### S1` headings, the engine cannot verify a `pass`.

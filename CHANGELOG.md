@@ -2,6 +2,22 @@
 
 *The git history was condensed into a single commit on 2026-10-06, when the framework was separated from a private vault. The dated entries below are the version history.*
 
+## 2026-12-22
+
+Fixes found while running the same method in Memory Brain. Each has a test in `tests/test_engines.py`, which CI now runs.
+
+**Graph: link types were misread.** `autolink.py` read the 80 characters before a link even when they belonged to another line, so "Contradicts [[A]]" followed by "Reinforces [[B]]" gave two contradictions. Now the context stops at the line and at the previous link, a negated verb ("does not contradict") is a plain mention, an enumeration shares its verb, and a connection declared in a list item wins over prose about the same note.
+
+**"Contrasts with" is no longer a contradiction.** It has its own edge type, `contrasta`, and does not reach the contradiction scan (health check 12, `query.py contradictions`). **If you upgrade:** rebuild the graph and expect fewer contradictions. The Permanent Note template used "Contrasts with" for real tensions, so search your notes for that phrase and change the ones where both claims cannot hold to "In tension with". The templates now offer both.
+
+**Withdrawn judgment is marked when retrieved.** Text retrieval ignored `endorsement_state`, and rejected notes kept the ranking boost of Permanent Notes. `eval_retrieval.py retrieve` now drops the boost for `unendorsed` and `rejected` notes and returns `withdrawn` (with the reason) and `open_reviews` (Review Queue entries still open on that note).
+
+**A course cannot pass without answers.** `course_build.py record-outcome --result pass` is refused when `practice-export.md` is missing or has no answered exercise or scenario.
+
+**Objections are part of a promotion.** The convergence test checked that sources were independent, not that they agreed. The brief now lists any note of the cluster that contradicts another.
+
+**Quotes are checked against the source.** `ln_lint.py --source-text <file>` adds rule L18. It warns when no piece of a literal quote is in the source text, or when one of its figures is not. A quote found only in part is reported as INFO, because PDF extraction also causes that.
+
 ## 2026-10-14
 
 **Runnable example.** `example-vault/` is a fictional 33-note vault built from two invented books, plus `run-demo.sh`, which runs autolink, the health check, the enrich scan, one-hop graph retrieval and the eval on a temporary copy. The vault contains six seeded defects, each listed in `example-vault/README.md` with the result the engines are expected to give. Four are caught, one is caught in part (a crowded term shows in the yellow band but not in the red count) and one is missed (a broken link inside a Literature Note). The README has a new "Try it in two minutes" section with real output.

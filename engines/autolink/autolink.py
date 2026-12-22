@@ -9,7 +9,7 @@ Usage (from autolink/ dir):
     python3 autolink.py --all --write-graph --quiet
 """
 import os, re, json, pathlib, unicodedata, argparse, sys, datetime
-from patterns import WIKILINK_RE, classify_relation
+from patterns import WIKILINK_RE, classify_links
 
 # Vault root: $OPEN_BRAIN_VAULT if set, otherwise the parent of this autolink/ folder.
 VAULT = pathlib.Path(os.environ.get("OPEN_BRAIN_VAULT") or pathlib.Path(__file__).resolve().parent.parent)
@@ -47,7 +47,7 @@ FRONTMATTER_RE = re.compile(r"^---\n.*?\n---\n", re.DOTALL)
 CALLOUT_RE  = re.compile(r"> \[!claude\].*?(?=\n\n|\Z)", re.DOTALL | re.IGNORECASE)
 
 # Frontmatter fields that already ARE a typed relation. They skip
-# classify_relation: their type is not inferred from context, it is known.
+# classify_links: their type is not inferred from context, it is known.
 FM_FIELD_RELATIONS = (("search_terms", "indexa_por"), ("domains", "pertenece_a"))
 
 # Structural indexing edges. They do NOT count toward the signal/noise ratio:
@@ -171,12 +171,7 @@ def extract_edges(path: pathlib.Path, entities: dict) -> list:
     for field, rel in FM_FIELD_RELATIONS:
         for m in WIKILINK_RE.finditer(fm_field_block(fm_text, field)):
             candidates.append((m.group(1).strip(), rel))
-    for m in WIKILINK_RE.finditer(body):
-        link_text = m.group(1).strip()
-        # Get ~80 chars before the [[
-        start = m.start()
-        context = body[max(0, start - 80):start]
-        candidates.append((link_text, classify_relation(context, link_text)))
+    candidates.extend(classify_links(body))
 
     for link_text, rel in candidates:
         # [[Folder/Note]] is valid Obsidian syntax and resolves by basename.

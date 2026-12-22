@@ -24,6 +24,7 @@ Usage:
     python3 course_build.py render   "<Domain>" "<Skill>"
     python3 course_build.py validate "<Domain>" "<Skill>"   # preconditions only
     python3 course_build.py record-outcome "<Domain>" "<Skill>" --result pass|partial|fail
+        (pass is refused unless practice-export.md holds answered exercises and scenarios)
 
 (--mode also accepts the legacy values aprendizaje|revision.)
 
@@ -321,11 +322,49 @@ def read_previous_scenarios(domain: str, skill: str) -> list[dict]:
     return content.get("scenarios", [])
 
 
+EXPORT_ITEM_RE = re.compile(r"^### ([ES])\d+\b(.*?)(?=^#{2,3} |\Z)", re.MULTILINE | re.DOTALL)
+
+
+def attempted(block: str) -> bool:
+    """Whether the learner answered this exported item. Read from the answer, not from
+    `state`: that field is only the last button pressed, so an answer followed by a
+    reveal exports as `revealed`, and Save on an empty box exports as `answered`."""
+    m = re.search(r"^- state:[ \t]*(\w+)", block, re.MULTILINE)
+    state = m.group(1) if m else ""
+    if state == "i_dont_know":
+        return False
+    answer = [ln[1:].strip() for ln in block.splitlines() if ln.startswith(">")]
+    return state == "quiz_passed" or any(ln and ln != "_(empty)_" for ln in answer)
+
+
+def pass_blockers(domain: str, skill: str) -> list[str]:
+    """Why this course cannot be recorded as a pass. An "I don't know" or an untouched
+    scenario is not mastery, whatever the evaluation says."""
+    path = skill_dir(domain, skill) / "practice-export.md"
+    if not path.exists():
+        return [f"{path} does not exist: save the learner's answers there first"]
+    items = EXPORT_ITEM_RE.findall(path.read_text(encoding="utf-8", errors="replace"))
+    if not items:
+        return [f"{path} has no exercises or scenarios (`### E1`, `### S1`)"]
+    blockers = []
+    for kind, name in (("E", "exercise"), ("S", "scenario")):
+        blocks = [block for k, block in items if k == kind]
+        if blocks and not any(attempted(block) for block in blocks):
+            blockers.append(f"none of the {len(blocks)} {name}(s) was answered")
+    return blockers
+
+
 def record_outcome(domain: str, skill: str, result: str, note: str = "") -> dict:
     """Updates skill_mastery_state.yaml after closing a course (called by
     open-brain-course-evaluate). Spaced-retrieval algorithm: the interval
     doubles on a pass, halves on a fail, capped at 30 days.
-    result: pass | partial | fail."""
+    result: pass | partial | fail. A pass needs answers behind it (pass_blockers);
+    a refused pass writes nothing."""
+    if result == "pass":
+        blockers = pass_blockers(domain, skill)
+        if blockers:
+            return {"ok": False, "skill": mastery_key(domain, skill), "error": "pass refused",
+                    "blockers": blockers, "fix": "record partial or fail, or evaluate real answers"}
     mastery = load_mastery()
     key = mastery_key(domain, skill)
     entry = mastery["skills"].setdefault(key, _mastery_default_entry())
@@ -1254,6 +1293,8 @@ def main():
     elif args.cmd == "record-outcome":
         result = record_outcome(args.domain, args.skill, args.result, args.note)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result["ok"]:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

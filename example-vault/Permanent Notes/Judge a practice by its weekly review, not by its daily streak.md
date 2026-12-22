@@ -38,7 +38,7 @@ The day is the wrong unit for judging a practice. A daily streak makes one misse
 **Your extension**: Two missed days ended a 40-day running streak and three weeks of running with it; the weekly count has not let that happen since.
 
 **Connections**:
-- Contrasts with [[A new routine sticks when it is small enough to run on a bad day]] in that one protects the streak by size, the other removes the streak
+- In tension with [[A new routine sticks when it is small enough to run on a bad day]] in that one protects the streak by size, the other removes the streak
 - Supports [[Team rituals need an owner and a cue, not just a calendar slot]] because the weekly review is itself a ritual that needs an owner
 
 ## Historial

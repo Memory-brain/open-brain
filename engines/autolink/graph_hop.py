@@ -50,6 +50,7 @@ HIGH_SIGNAL_EDGES = {
     "cross_domain":   2.0,
     "alimenta":       1.5,
     "operacionaliza": 1.5,
+    "contrasta":      1.5,
     "extiende":       1.2,
     "refuerza":       1.0,
     "validado_por":   0.8,

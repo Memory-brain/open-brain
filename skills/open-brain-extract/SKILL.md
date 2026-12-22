@@ -2,7 +2,7 @@
 name: "open-brain-extract"
 description: 'Turns a source (PDF, article, book, repo, transcript) into atomic, linked Literature Notes. Starts with the admission gate: scores the source before extracting anything and at ≤4/12 does NOT extract, logs it as rejected and stops. Then: feature detection, free extraction, multi-label post-tagging, visual embedding, lint, mentor↔LN wiring, epistemic delta and a judgment Careo (cross-examination) with the user. Does NOT produce Permanent Notes, Inbox stubs, Source Outlines, or answers to the Careo. Archiving a source without extracting from it is open-brain-ingest, not this. Triggers: extract notes, extract, create literature notes, process this PDF, open-brain extract.'
 metadata:
-  version: '10.20.0'
+  version: '10.21.0'
   status: canonical
   changelog: references/CHANGELOG.md
   requires_engine:
@@ -128,10 +128,12 @@ Check them **before** lint. **(1)** Wikilink to another LN **with prefix**: `[[<
 ## Step 6.7 — LN Lint (MANDATORY, after writing each batch)
 
 ```bash
-python3 "$OPEN_BRAIN_ENGINES/engine/ln_lint.py" check-batch "Literature Notes/" --prefix XX --format summary --history
+python3 "$OPEN_BRAIN_ENGINES/engine/ln_lint.py" check-batch "Literature Notes/" --prefix XX --format summary --history --source-text "Resources/Extracted Text/{source-slug}.md"
 ```
 
-**BLOCK** (L01–L04, L06–L07, L09, L17): fix now, non-negotiable; an LN still in BLOCK **is not written to the vault** and is reported as a failed extraction of that insight. **WARN** (L05, L08, L10–L11, L13–L14, L16): fix in this pass, or accept and report. **INFO** (L12, L15): report only. **Exception**: an L07 about `features` is INFO — fix it if the value is illegal, don't stop the batch over a missing label. No linter or zero LNs: *"Lint: skipped (engine unavailable)"*. Rules table: `references/lint.md`. **The summary goes into the Step 10 report.**
+`--source-text` looks up every literal quote in the source (L18). Drop the flag if the source has no text cache, and say in the report that the quotes were not checked.
+
+**BLOCK** (L01–L04, L06–L07, L09, L17): fix now, non-negotiable; an LN still in BLOCK **is not written to the vault** and is reported as a failed extraction of that insight. **WARN** (L05, L08, L10–L11, L13–L14, L16, L18): fix in this pass, or accept and report. **INFO** (L12, L15): report only. **Exception**: an L07 about `features` is INFO — fix it if the value is illegal, don't stop the batch over a missing label. No linter or zero LNs: *"Lint: skipped (engine unavailable)"*. Rules table: `references/lint.md`. **The summary goes into the Step 10 report.**
 
 ## Step 7 — Enumerate-then-account (MANDATORY, before reporting)
 
