@@ -396,6 +396,50 @@ MADURAS = ("growing", "evergreen")
 _MATURITY_RE = re.compile(r"^maturity:\s*(.+)$", re.M)
 
 
+# Judgment the owner withdrew. `rejected` notes live in Permanent Notes/Rejected/,
+# so by folder alone they would keep the PN prior and outrank live notes.
+WITHDRAWN = ("unendorsed", "rejected")
+_REASON_FIELDS = ("rejected_reason", "unendorsed_reason")
+# Closing marks of a Review Queue line (open-brain-extract, references/careo.md).
+_REVIEW_CLOSED_RE = re.compile(r"\b(RESOLVED|APPLIED|DEFERRED|VERDICT|OWNER ONLY)\b")
+
+
+def withdrawn_state(root, rel):
+    """(state, reason) if the owner withdrew this Permanent Note, else ("", "")."""
+    if not rel.startswith("Permanent Notes" + os.sep):
+        return "", ""
+    try:
+        with open(os.path.join(root, rel), encoding="utf-8", errors="ignore") as fh:
+            fm, _ = rlib.parse_frontmatter(fh.read())
+    except OSError:
+        return "", ""
+    # the PN template keeps an inline comment after the value
+    state = str(fm.get("endorsement_state", "")).split("#")[0].strip().strip("\"'").lower()
+    if state not in WITHDRAWN:
+        return "", ""
+    return state, next((str(fm[f]) for f in _REASON_FIELDS if fm.get(f)), "")
+
+
+def open_reviews(root):
+    """norm_title -> [open Review Queue lines]. A source weakened, qualified or
+    contradicted that note and the owner has not settled it yet."""
+    out = defaultdict(list)
+    try:
+        with open(os.path.join(root, "Resources", "Review Queue.md"),
+                  encoding="utf-8", errors="ignore") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        line = line.strip()
+        if not line.startswith("- ") or _REVIEW_CLOSED_RE.search(line):
+            continue
+        m = re.search(r"\[\[([^\]|#]+)", line)   # first link = the affected claim
+        if m:
+            out[rlib.norm_title(m.group(1))].append(line[2:])
+    return out
+
+
 def note_prior(root, ix):
     """rel -> multiplier. Read from the PNs' frontmatter (fast) instead of being
     stored in the index: that way there is no fourth artifact that can go out of
@@ -403,7 +447,7 @@ def note_prior(root, ix):
     if "prior" not in _MODELS:
         pri = {}
         for d in ix.docs:
-            if d["folder"] != "Permanent Notes":
+            if d["folder"] != "Permanent Notes" or withdrawn_state(root, d["rel"])[0]:
                 continue
             m = 0.0
             try:
@@ -831,11 +875,19 @@ def cmd_retrieve(root, query, k, expand, as_json, log_id="", intent="implicit", 
             prov.setdefault(rel, []).append("%s@%d" % (name, i + 1))
     age_days = round((time.time() - os.path.getmtime(IX_PATH)) / 86400, 1)
     rows = []
+    reviews = open_reviews(root)
     for rel in ranked:
         i = ix.by_rel.get(rel)
         d = ix.docs[i]
-        rows.append({"title": d["title"], "folder": d["folder"], "rel": rel,
-                     "channels": prov.get(rel, [])})
+        row = {"title": d["title"], "folder": d["folder"], "rel": rel,
+               "channels": prov.get(rel, [])}
+        state, reason = withdrawn_state(root, rel)
+        if state:
+            row["withdrawn"] = {"state": state, "reason": reason}
+        pending = reviews.get(rlib.norm_title(d["title"]))
+        if pending:
+            row["open_reviews"] = pending
+        rows.append(row)
     # Automatic sidecar. It used to be a manual protocol step and barely got a
     # handful of lines in weeks: any logging instruction that depends on
     # remembering is not followed. Now the engine writes it when answering.
@@ -862,6 +914,10 @@ def cmd_retrieve(root, query, k, expand, as_json, log_id="", intent="implicit", 
                  ("\n# automatic expansion (PRF, no LLM): " + auto) if auto else ""))
         for j, r in enumerate(rows, 1):
             print("%2d. [[%s]]  (%s · %s)" % (j, r["title"], r["folder"], ",".join(r["channels"][:3])))
+            if "withdrawn" in r:
+                print("    ⚠️ %s by the owner: %s" % (r["withdrawn"]["state"], r["withdrawn"]["reason"] or "no reason recorded"))
+            for line in r.get("open_reviews", []):
+                print("    ⚠️ open review: " + line)
     return 0
 
 

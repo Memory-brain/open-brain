@@ -6,6 +6,7 @@
 
 ## Changelog
 
+- **v10.21.0** — **Literal quotes are checked against the source (L18).** L12 only looked for quotation marks, so an invented or altered quote passed. With `--source-text`, the lint looks each quote up in the cached text: WARN when nothing of it is there or a figure is not in the source, INFO when it is only partly found.
 - **v10.20.0** — **Every extraction reindexes and checks the retrieval engine.** After a large extraction run, the index was rebuilt in a shell without scipy: `cmd_index` saved `index.json` and failed while building `lsa.npz`, leaving the engine silently broken. Fixes: Step 10.5 point 4 (reindex + `retrieval-eval/check_alignment.py`, loud failure in the report); `cmd_index` checks for scipy before touching any artifact. +1 instruction.
 - **v10.19.0** — **The Step 10 report stops citing notes by code.** Convergences came out as "ABC-70 and ABC-71 match DEF-02", which is unreadable. The label gate previously covered only the Careo; now Step 10 carries the same gate: every note is named by its claim and author, or with the alias `[[filename|claim]]`. +1 instruction and one line in What Not To Do.
 - **v10.18.3** — Step 6.55 documents the `hub` bucket of resolve-terms (exists but doesn't count for L05).

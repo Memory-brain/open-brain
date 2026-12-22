@@ -2,7 +2,7 @@
 
 **Open Brain** is an opinionated framework for building and maintaining personal knowledge vaults that stay useful as they scale. It addresses the core problem most PKM systems ignore: **notes don't just need to be captured — they need to be found, connected, kept alive, tested, and turned into output.**
 
-**[MemoryBrain](https://memorybrain.ai) is built on Open Brain.** Open Brain defines how a brain is built; MemoryBrain is where it lives inside your AIs (ChatGPT and Claude, through a remote MCP connector). The skills are listed at [memorybrain.ai/openbrain/skills](https://memorybrain.ai/openbrain/skills/). A part-by-part overview of the method is at [memorybrain.ai/openbrain/how-it-works](https://memorybrain.ai/openbrain/how-it-works/) (also [in Spanish](https://memorybrain.ai/openbrain/como-funciona/)).
+**[Memory Brain](https://memorybrain.ai) is built on Open Brain.** Open Brain defines how a brain is built; Memory Brain is where it lives inside your AIs (ChatGPT and Claude, through a remote MCP connector). The skills are listed at [memorybrain.ai/openbrain/skills](https://memorybrain.ai/openbrain/skills/). A part-by-part overview of the method is at [memorybrain.ai/openbrain/how-it-works](https://memorybrain.ai/openbrain/how-it-works/) (also [in Spanish](https://memorybrain.ai/openbrain/como-funciona/)).
 
 Most knowledge management systems work well at 50 notes. At 500, search gets noisy. At 2,000+, the vault becomes a graveyard of ideas you know you wrote down but can't surface when you need them. And at every scale, without active recall and deliberate output, the knowledge never becomes skill.
 
@@ -373,6 +373,8 @@ skills/
 └── open-brain-*/                       # 22 skills (see Skills above)
 
 engines/                                # Python engines the skills call (copy into your vault root)
+
+tests/                                  # Engine tests: python3 -W ignore tests/test_engines.py
 
 example-vault/                          # Fictional 33-note vault + run-demo.sh (see "Try it in two minutes")
 ```

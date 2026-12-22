@@ -2,7 +2,7 @@
 name: open-brain-promote
 description: 'Promotes Literature Notes to Permanent Notes, and Design References to Visual Pattern Notes. This is where the shared ritual lives, along with the convergence gate (≥2 independent sources — different author, and neither citing the other — plus ONE extension written by you, the vault owner, per cluster, not per note) and the endorsement state machine. The long specs live in reference/text-promote.md and reference/visual-promote.md, loaded by mode. It never promotes on its own: the vault owner confirms what becomes permanent. Triggers: promote, convergences, open-brain-promote, promote with the web UI, visual promote, promote patterns, visual patterns.'
 metadata:
-  version: "9.10.0"
+  version: "9.11.0"
   triggers: promote to permanent · level up · convergences · open-brain-promote · endorse this PN ·
     reject this PN · open brain promote · visual promote · promote patterns · visual convergence ·
     PAT notes · visual patterns
@@ -57,6 +57,7 @@ Two principles underpin everything here:
 
 ## Changelog
 
+- **v9.11.0** — (1) **Objections are part of the brief.** The convergence test checked that sources were independent, not that they agreed, so a cluster where one LN refutes another could be promoted as consensus. (2) `unendorsed` records when and why, and `open-brain-retrieve` shows it. (3) The PN template separates "In tension with" from "Contrasts with": they are now two edge types.
 - **v9.10.0** — Approval leaves a trace, and the template is no longer duplicated. (1) `endorsed_at` / `endorsed_via` / `status: draft` — an `endorsement_state` that almost every PN shares (`provisional`) cannot distinguish "the owner approved it and nobody recorded it" from "never reviewed". (2) `generated_by` on every new PN, so that a fix to a skill or engine can be turned into the query "which notes were born with this defect". (3) An append-only **`## Historial`** (history) block with four events and only four. And a hygiene fix: `reference/text-promote.md` **no longer duplicates** the PN frontmatter and points to your PN template instead — two diverging schemas for the same object are a second version of the truth waiting to be confused with the first.
 - **v9.9.1** — `reference/text-promote.md` and `reference/visual-promote.md` are rebuilt and shipped; an explicit fallback is added in case they go missing again.
 - **v9.9** — The extension gate is a **checkable field**, not a feeling: if `cluster_extension` is empty, `gate_passed` is `false`. Reason: a global "do it all" approval otherwise lets clusters through with `cluster_extension: null`.
@@ -117,7 +118,7 @@ The obvious failure mode of a human gate is rubber-stamping. The less obvious on
 
 **So the gate is:**
 
-1. `≥2 sources that are genuinely independent` — different author, and neither citing the other. Two works by the same author count as one reinforced source, not two. Check this explicitly; no script enforces it, so if you don't check it nobody does.
+1. `≥2 sources that are genuinely independent` — different author, and neither citing the other. Two works by the same author count as one reinforced source, not two. Check this explicitly; no script enforces it, so if you don't check it nobody does. Independent is not the same as in agreement: an LN of the cluster that contradicts or refutes another goes in the brief as an objection.
 2. **One extension written by you (the vault owner) per cluster** — a single paragraph about what the convergence means to you — recorded on the cluster, not on each LN:
    ```yaml
    cluster_extension: "<the vault owner's own words>"
@@ -146,7 +147,7 @@ Every promoted note carries an endorsement field. **Note the field name differs 
 - `provisional` (PNs) / `pending` (PATs) — the note exists but has not passed explicit criteria from the vault owner. **Default for ALL new notes.**
 - `endorsed` — the vault owner explicitly approved it via any promote mode. Set `endorsed_at` + `endorsed_via` (see below).
 - `rejected` — the vault owner rejected it. The note moves to a `Rejected/` subfolder with frontmatter intact + `rejected_at` and `rejected_reason`. It is **NOT deleted.**
-- `unendorsed` (PNs) — the vault owner reviewed the note and explicitly withdrew a previous endorsement (or declined to endorse it) without rejecting it: the note stays in `Permanent Notes/` but no longer counts as approved judgment. Use it when an endorsed PN stops holding up but still has value as a record; use `rejected` when it does not survive at all.
+- `unendorsed` (PNs) — the vault owner reviewed the note and explicitly withdrew a previous endorsement (or declined to endorse it) without rejecting it: the note stays in `Permanent Notes/` but no longer counts as approved judgment. Use it when an endorsed PN stops holding up but still has value as a record; use `rejected` when it does not survive at all. Set `unendorsed_at` and `unendorsed_reason`: `open-brain-retrieve` shows the reason whenever the note comes up.
 
 **Rejected-note policy (both pipelines):**
 1. Move file into the pipeline's `Rejected/` subfolder (`Permanent Notes/Rejected/` for PNs, `Design References/Rejected/` for PATs).

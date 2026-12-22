@@ -15,6 +15,7 @@ Commands:
   check-batch <folder/> --prefix XX       → lint every LN with that prefix
   check-batch <folder/> --since YYYY-MM-DD → lint LNs created since a date
   check-batch <folder/> --history          → also append the batch aggregate
+  … --source-text <source.md>              → also look up every literal quote (L18)
   history [--limit N] [--scope X]          → pass-rate trend per batch
 
 Severities:
@@ -38,6 +39,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -189,9 +191,85 @@ class Violation:
         return f"{icon} [{self.rule_id}] {self.message}"
 
 
-def lint_file(filepath: Path) -> dict:
+# ---------------------------------------------------------------------------
+# L18: is the literal quote in the source?
+#
+# PDF text glues words, loses ligatures, splits words at line ends and interleaves
+# columns, so a true quote is often found only in pieces. Hence two levels: WARN when
+# no piece is there or a figure is not in the source; INFO when only some pieces are.
+# ---------------------------------------------------------------------------
+
+QUOTE_RUN = 6        # words per piece
+QUOTE_MIN_FLAT = 15  # characters: a shorter quote proves nothing
+QUOTE_RE = re.compile(r'>\s*["“]([^"”]{10,})["”]')
+QUOTE_WORD_RE = re.compile(r"(?:(?<![\w.,])[+\-−])?\d+(?:[.,]\d+)*|[%€$£¥]|[^\W\d_]\w*")
+
+
+def quote_words(text: str) -> list[str]:
+    text = unicodedata.normalize("NFKC", text).lower().replace("\u00ad", "")
+    words = []
+    for w in QUOTE_WORD_RE.findall(text):
+        if w[-1].isdigit():
+            words.append(w.replace("−", "-"))
+        elif len(w) > 1 or w in "%€$£¥":
+            # ligatures a PDF drops: "fnd" for "find", "difculty" for "difficulty"
+            words.append(re.sub(r"f[il]", "f", w.replace("ff", "f")))
+    return words
+
+
+_ES = set("el la los las de del que y en por para con una un es no se lo como pero más sus".split())
+_EN = set("the of and to in is that for with as are be it this by an or from not".split())
+
+
+def quote_lang(words: list[str]) -> str:
+    """'es', 'en' or '' — only to avoid flagging a translated quote as invented."""
+    es, en = sum(w in _ES for w in words), sum(w in _EN for w in words)
+    return "es" if es > en else "en" if en > es else ""
+
+
+FIGURE_RE = re.compile(r"\d+(?:[.,]\d+)*")
+# "(p. 83)" or "— Author, p.9" typed inside the quotation marks
+QUOTE_REF_RE = re.compile(r"\s*(?:\((?:pp?\.|ch\.|cap\.)[^)]*\)|[—–]\s[^—–]{2,80})\s*$", re.IGNORECASE)
+
+
+def flatten(words: list[str]) -> str:
+    """Joined without separators: a PDF turns "by 10.4%" into "by10.4%". Figures are
+    compared apart, so losing the decimal point here hides nothing."""
+    return re.sub(r"[.,+-]", "", "".join(words))
+
+
+def index_source(text: str) -> dict:
+    words = quote_words(text)
+    return {"lang": quote_lang(words[:3000]), "flat": flatten(words),
+            "figures": set(FIGURE_RE.findall(unicodedata.normalize("NFKC", text)))}
+
+
+def quote_in_source(quote: str, source: dict) -> str | None:
+    """'found', 'partial' or 'missing'; None when it cannot tell (short or translated
+    quote). "..." and "[...]" mark skipped text."""
+    quote = unicodedata.normalize("NFKC", QUOTE_REF_RE.sub("", quote))
+    parts = [quote_words(p) for p in re.split(r"\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…", quote)]
+    lang = quote_lang([w for p in parts for w in p])
+    if lang and source["lang"] and lang != source["lang"]:
+        return None
+    runs = [flatten(p[i:i + QUOTE_RUN]) for p in parts for i in range(max(1, len(p) - QUOTE_RUN + 1))]
+    runs = [r for r in runs if len(r) >= QUOTE_MIN_FLAT]
+    if not runs:
+        return None
+    if not set(FIGURE_RE.findall(quote)) <= source["figures"]:
+        return "missing"
+    hits = sum(r in source["flat"] for r in runs)
+    if hits == len(runs):
+        return "found"
+    if hits:
+        return "partial"
+    return "missing" if max(map(len, parts)) >= QUOTE_RUN else None
+
+
+def lint_file(filepath: Path, source_text: dict | None = None) -> dict:
     """
-    Lint a single Literature Note file.
+    Lint a single Literature Note file. With `source_text` (see index_source), its
+    literal quotes are also looked up in the source text (L18).
     Returns a result dict with file, status, and violations.
     """
     content = filepath.read_text(encoding="utf-8", errors="replace")
@@ -368,6 +446,25 @@ def lint_file(filepath: Path) -> dict:
             "L12", "INFO", "No literal quote found (> \"...) — consider adding one"
         ))
 
+    # --- L18: literal quotes are in the source ---
+    if source_text:
+        # a quote can span several lines of the blockquote
+        flat_body = re.sub(r"\n>[ \t]*(?=[^\s>\"“\[-])", " ", body)
+        for quote in QUOTE_RE.findall(flat_body):
+            verdict = quote_in_source(quote, source_text)
+            if verdict == "missing":
+                violations.append(Violation(
+                    "L18", "WARN",
+                    f"Quote, or a figure in it, not found in the source text: \"{quote[:80]}\" — "
+                    "copy it literally or paraphrase without quotation marks"
+                ))
+            elif verdict == "partial":
+                violations.append(Violation(
+                    "L18", "INFO",
+                    f"Quote only partly found (PDF noise or changed wording): \"{quote[:80]}\" — "
+                    "compare it with the source"
+                ))
+
     # --- L13: source_ref not empty ---
     source_ref = str(fm.get("source_ref", "")).strip()
     if not source_ref:
@@ -458,7 +555,7 @@ def _result(filepath: Path, violations: list[Violation]) -> dict:
 # ---------------------------------------------------------------------------
 
 def lint_batch(folder: Path, prefix: str | None = None,
-               since: str | None = None) -> dict:
+               since: str | None = None, source: dict | None = None) -> dict:
     """Lint all .md files in a folder matching optional filters."""
     results = []
     files = sorted(folder.glob("*.md"))
@@ -483,7 +580,7 @@ def lint_batch(folder: Path, prefix: str | None = None,
                 except ValueError:
                     pass  # can't parse date, include it
 
-        results.append(lint_file(f))
+        results.append(lint_file(f, source))
 
     total = len(results)
     passed = sum(1 for r in results if r["status"] == "PASS")
@@ -648,6 +745,10 @@ def print_summary(batch_result: dict) -> None:
 # CLI
 # ---------------------------------------------------------------------------
 
+SOURCE_HELP = ("Text of the source (Resources/Extracted Text/<slug>.md): also checks that "
+               "every literal quote is in it (L18). One source per run: combine with --prefix")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="LN quality gate for open-brain-extract"
@@ -657,6 +758,7 @@ def main():
     # check single file
     p_check = sub.add_parser("check", help="Lint a single Literature Note")
     p_check.add_argument("file", help="Path to the .md file")
+    p_check.add_argument("--source-text", default=None, help=SOURCE_HELP)
     p_check.add_argument("--json", action="store_true", help="Output as JSON")
 
     # check batch
@@ -666,6 +768,7 @@ def main():
                          help="Filter by LN prefix (e.g. 'AB')")
     p_batch.add_argument("--since", default=None,
                          help="Filter by created date (YYYY-MM-DD)")
+    p_batch.add_argument("--source-text", default=None, help=SOURCE_HELP)
     p_batch.add_argument("--format", choices=["summary", "json", "full"],
                          default="summary", help="Output format")
     p_batch.add_argument("--history", action="store_true",
@@ -682,9 +785,12 @@ def main():
     p_hist.add_argument("--scope", default=None, help="Filter by scope")
 
     args = parser.parse_args()
+    source = None
+    if getattr(args, "source_text", None):
+        source = index_source(Path(args.source_text).read_text(encoding="utf-8", errors="replace"))
 
     if args.command == "check":
-        result = lint_file(Path(args.file))
+        result = lint_file(Path(args.file), source)
         if args.json:
             print(json.dumps(result, indent=2, ensure_ascii=False))
         else:
@@ -699,6 +805,7 @@ def main():
             Path(args.folder),
             prefix=args.prefix,
             since=args.since,
+            source=source,
         )
         if args.format == "json":
             print(json.dumps(batch, indent=2, ensure_ascii=False))

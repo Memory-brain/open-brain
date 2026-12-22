@@ -39,7 +39,7 @@ A routine is decided on its worst day, not its best. If the smallest acceptable 
 
 **Connections**:
 - Depends on [[Remove friction from the next step before adding motivation]] because a small routine with many steps still gets skipped
-- Contrasts with [[Judge a practice by its weekly review, not by its daily streak]] in that size protects the routine while the weekly review decides if it is still worth it
+- In tension with [[Judge a practice by its weekly review, not by its daily streak]] in that size protects the routine while the weekly review decides if it is still worth it
 
 ## Historial
 

@@ -3,7 +3,7 @@ name: "open-brain-retrieve"
 description: 'Retrieves notes from the vault to answer knowledge questions, find related notes, discover cross-domain connections and pull visual design references. Two tracks that can run at once: text (what you know about an idea) and visual (what form or pattern can represent it). Logs every invocation in the Retrieval Log, increments usage counters and reinforces the graph through myelination. Triggers: what do I know about, search my vault, what notes do I have, find notes, retrieve notes, act as a designer and retrieve, open-brain retrieve.'
 metadata:
   description_long: 'Navigates an Open Brain vault of Permanent Notes and Literature Notes in six modes — Operative, Exploratory, Critical, Expressive, Serendipity, Visual — and reinforces the paths it uses (myelination). Part of the Open Brain knowledge OS.'
-  version: "9.23.0"
+  version: "9.24.0"
   status: canonical
   changelog: references/CHANGELOG.md
   requires_engine:
@@ -146,6 +146,7 @@ The other six text Query Types are in `references/query-types.md`, the visual on
 7. **Frontmatter pre-filter (L0)**: over the union grep + hop + engine, read **only the frontmatter** (~50 tok) of each candidate, rank by relevance of `description` to the query, and read the full body **only of the top K** (4–6 typical, up to 8 in broad Critical/Exploratory). Record `Candidates pre-filtered: N → K (+ H hop, + E motor)`.
 8. Order within the intent's tier: `confidence` (high→low) → `maturity` (evergreen→seed) → `times_retrieved` desc (inverted in Serendipity).
 9. **Maturity is a signal, not a filter**: never hide an LN because a PN on the topic exists. Show both with their maturity and counters, and mark LNs "not yet incorporated" — they are candidates to update the PN.
+   **Withdrawn or questioned judgment is never presented as current.** The engine marks a candidate with `withdrawn` (`unendorsed` / `rejected`, with the reason) or `open_reviews` (a later source weakened, qualified or contradicted it and the owner has not settled it). For a PN that arrived by grep or graph hop, check the same two things: `endorsement_state` in its frontmatter and its title in `Resources/Review Queue.md`. If you use the note, say its state and why next to the citation; a withdrawn PN is a record of what the owner used to think, not a basis for the answer.
 10. **Synthesize, don't list**: what the vault knows and how confident it is, cited with `[[wikilinks]]`, with layer gaps flagged.
 11. Increment `times_retrieved` and `last_retrieved` on every note used substantively — PN **and** LN, never in Serendipity. What counts: `references/counters.md`. **Exception**: if the query is about the system itself (challenge, audit, health, skill design), increment nothing and close the log with `--origen_uso auditoría` ("audit"); the engine records the read in `audit_retrievals`. Otherwise, `--origen_uso tarea` ("task").
 

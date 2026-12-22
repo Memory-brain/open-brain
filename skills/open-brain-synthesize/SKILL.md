@@ -8,7 +8,7 @@ description: 'Builds and maintains knowledge domains. The scan (notes by layer, 
 
   '
 metadata:
-  version: 2.1.0
+  version: 2.2.0
   status: canonical
   requires_engine:
   - name: synthesize_engine.py
@@ -61,7 +61,8 @@ referenced by any PN, by prefix), and **existing_skills_feeders** (endorsed/tota
    (b) they use different vocabulary but reach the same point, (c) the insight is specific and actionable.
    If it passes (a)(b) but not (c) → weak signal in the report, not a PN. Tensions are worth more than
    convergences if both sides have evidence and there is a boundary condition. This is the 3-part
-   synthesize test (promote adds the counterfactual as a 4th).
+   synthesize test (promote adds the counterfactual as a 4th). If a note of the candidate contradicts or
+   refutes another, it is not a convergence: report it as a tension and name both sides.
 2. **Write the synthesis PN** (this is yours): self-contained title, 2-4 sentences without hedging,
    why-it-matters, evidence citing each source, boundary conditions, typed connections. 4-6 search_terms.
 3. **Evaluate the skill_cluster_candidates** against the 5 criteria: mass (5+ PNs), spread (3+ layers),

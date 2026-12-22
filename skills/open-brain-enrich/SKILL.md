@@ -137,8 +137,8 @@ sentences that put the verb BEFORE the link:
 - Refines [[Y]] by narrowing the activation condition to the scarcity context.
 ```
 
-autolink.py has a LAYER 0 that processes `## Typed Connections` FIRST, before the main body,
-so its types take precedence over any earlier mention of the same target.
+autolink.py gives precedence to typed list items (this section, `**Connections**` and `[!claude]`
+callouts) over any prose mention of the same target.
 
 **Workflow:**
 
@@ -161,8 +161,8 @@ python3 "$OPEN_BRAIN_ENGINES/autolink/autolink.py" --all --write-graph --quiet
 
 **Classification prompt (for the LLM):**
 > For each source→target pair, classify the relation. Use ONLY these type identifiers (strongest first):
-> refuta, contradice, refina, extiende, depende_de, ejemplifica, validado_por, aplica_a, alimenta,
-> operacionaliza, sintetiza_desde, cross_domain (refutes, contradicts, refines, extends, depends_on, exemplifies,
+> refuta, contradice, contrasta, refina, extiende, depende_de, ejemplifica, validado_por, aplica_a, alimenta,
+> operacionaliza, sintetiza_desde, cross_domain (refutes, contradicts, contrasts with, refines, extends, depends_on, exemplifies,
 > validated_by, applies_to, feeds, operationalizes, synthesized_from, cross_domain). If it is not more specific than
 > "mentions" → use "skip".
 > Write a sentence in the language of the source note with the verb BEFORE the link:

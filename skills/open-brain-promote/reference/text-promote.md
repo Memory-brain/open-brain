@@ -92,6 +92,14 @@ Before proposing a PN, the cluster must pass:
 
 Clusters that fail any test → keep on the brief as "weak signals", not promoted.
 
+**Look for objections inside the cluster.** Passing the test says the sources are independent, not that they agree. For every pair of candidate LNs, check whether one contradicts or refutes the other: read both bodies, and list the declared tensions with
+
+```bash
+cd "$OPEN_BRAIN_ENGINES/autolink" && python3 query.py contradictions --limit 100000
+```
+
+The graph only knows the tensions someone wrote, so an empty result does not replace reading. If there is an objection, the cluster is **not a consensus**: say so in the brief, name what each side claims, and draft the PN around the condition that decides between them (or leave it as an open tension). Never promote it as agreement with the objection left out.
+
 ---
 
 ## Step 3: Generate the Promotion Brief
@@ -113,6 +121,9 @@ The skill found N LNs adjacent to this idea. ALL of them are listed below — yo
 
 ## Source independence
 [For each pair of sources: different author? does either cite the other?]
+
+## Objections inside the cluster
+[Which LN contradicts or refutes which, and what each one claims — or "none found: read N LNs, no declared tension in the graph"]
 
 ## Convergence test
 | Test | Result | Note |
@@ -203,7 +214,8 @@ At the end of the body, after `Connections`, goes the `## Historial` (history) b
 
 **Connections** (omit if no connector passes the quality bar):
 - Related to [[PN]] because [reason ≥25 chars, specific, falsifiable]
-- Contrasts with [[PN]] in that [specific tension between the two positions]
+- In tension with [[PN]] in that [specific tension: both cannot guide the same decision]
+- Contrasts with [[PN]] in that [two ways of doing the same thing; neither denies the other]
 - Enables [[PN]] by [concrete mechanism]
 ```
 
@@ -282,7 +294,7 @@ Add AFTER Connections, separated by `---`, only if you want to preserve the trac
 4. **No catch-all phrases**: prohibited — `the same principle`, `share a principle`, `both deal with`, `are related`, `have in common`, `the same concept operates` (and their equivalents in any language your vault uses).
 5. **Brings a decision, tension, or new tool**. If the connector only says "both are about the same topic" without saying what is gained by knowing the connection, out.
 
-**Good example**: `Contrasts with [[Good habits beat daily discipline]] — Clear puts identity change as the primary vector; this node puts the system as the primary vector. The tension: who changes first, the self or the environment?`
+**Good example**: `In tension with [[Good habits beat daily discipline]] — Clear puts identity change as the primary vector; this node puts the system as the primary vector. The tension: who changes first, the self or the environment?`
 
 ---
 
@@ -428,6 +440,7 @@ When UI mode is triggered, build this file at `$OPEN_BRAIN_PROMOTE_UI/promote-qu
       "cluster_extension": null,
       "gate_passed": false,
       "gate_blockers": ["cluster_extension empty"],
+      "objections": ["[[LN-1|what it claims]] contradicts [[LN-2|what it claims]]"],
       "connections": ["Related to [[Existing PN]] because [specific reason ≥25 chars]"],
       "mentor_map": {
         "PREFIX - LN filename.md": { "name": "Mentor Full Name", "source": "PREFIX" }

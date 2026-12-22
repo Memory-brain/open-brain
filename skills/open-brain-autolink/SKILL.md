@@ -114,15 +114,17 @@ Reads every note in the vault. Generates `entities.json` with slug, type, domain
 python3 autolink.py --all --write-graph --quiet
 ```
 
-Reads each note, detects wikilinks in the body (excluding frontmatter and code blocks), looks at the ~80 characters before each wikilink, and assigns a relation type from a prioritized cascade. The type identifiers are written exactly as the engine emits them:
+Reads each note, detects wikilinks in the body (excluding frontmatter and code blocks), looks at the ~80 characters before each wikilink (never past its own line or the previous link), and assigns a relation type from a prioritized cascade. The type identifiers are written exactly as the engine emits them:
 
 ```
-refuta > contradice > refina > extiende > depende_de > ejemplifica >
+refuta > contrasta > contradice > refina > extiende > depende_de > ejemplifica >
 validado_por > aplica_a > alimenta > se_ancla_en > refuerza >
 operacionaliza > relacionada_con > cita > menciona
 ```
 
-(refutes > contradicts > refines > extends > depends_on > exemplifies > validated_by > applies_to > feeds > anchors_in > reinforces > operationalizes > related_to > cites > mentions.)
+(refutes > contrasts_with > contradicts > refines > extends > depends_on > exemplifies > validated_by > applies_to > feeds > anchors_in > reinforces > operationalizes > related_to > cites > mentions.)
+
+Three rules on top of the cascade: a negated verb ("does not contradict [[X]]") stays as `menciona`; an enumeration ("Extends [[X]] and [[Y]]") shares its verb; and when a list item types a target, prose mentions of the same target are ignored. `contrasta` is not a tension: only `contradice` and `refuta` reach the contradiction scan.
 
 Plus 3 structural patterns evaluated before the cascade:
 - `cross_domain` — "Cross-domain (X ↔ Y): [[Z]]"
