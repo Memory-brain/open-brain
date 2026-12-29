@@ -1,0 +1,24 @@
+#!/bin/sh
+# What CI used to run, before every push, on this machine (there is no GitHub Actions). Turn it on once per clone:
+#   git config core.hooksPath .githooks
+# Needs Python 3.11+ with PyYAML (python3 -m pip install pyyaml).
+set -e
+cd "$(git rev-parse --show-toplevel)"
+out=$(mktemp)
+before=$(git status --porcelain)
+trap 'rm -f "$out"' EXIT
+echo "pre-push: engine tests..." >&2
+python3 -W ignore tests/test_engines.py
+echo "pre-push: health-check self-test..." >&2
+python3 engines/health-engine/health_check.py self-test
+echo "pre-push: example-vault demo..." >&2
+bash example-vault/run-demo.sh > "$out"
+check() { grep -qF -- "$1" "$out" || { echo "pre-push: missing in demo output: $1" >&2; exit 1; }; }
+check '[1] Orphan Notes: count=1'
+check '"note": "The Quiet Standup"'
+check '[12] Contradiction Scan: count=1'
+check '"term": "Habit Formation"'
+check '"note": "SL - A broken streak predicts dropout more than a missed day"'
+check 'Literature Notes/TF - A fixed weekly rhythm makes a small team pred'
+[ "$(git status --porcelain)" = "$before" ] || { git status --porcelain >&2; echo "pre-push: the demo left files in the repo." >&2; exit 1; }
+echo "pre-push: all green." >&2
